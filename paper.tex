@@ -1,0 +1,210 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1.04in,top=1.02in,bottom=1.05in,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,booktabs,xcolor,url,fancyhdr}
+\definecolor{ink}{RGB}{21,55,87}
+\definecolor{sea}{RGB}{0,103,104}
+\definecolor{grey}{RGB}{78,91,99}
+\pdfinfoomitdate=1
+\pdftrailerid{}
+\pdfsuppressptexinfo=15
+\pdfinfo{/Title (The deterministic rate for online proportionality up to one good without predictions) /Author (dIHlHIb)}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textcolor{grey}{Online proportionality up to one good}}
+\fancyhead[R]{\small\textcolor{sea}{dIHlHIb}}
+\fancyfoot[C]{\small\textcolor{grey}{\thepage}}
+\renewcommand{\headrulewidth}{.25pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4.6pt plus 1pt minus 1pt}
+\setlength{\emergencystretch}{1.25em}
+\setlength{\abovedisplayskip}{7pt plus 2pt minus 1pt}
+\setlength{\belowdisplayskip}{7pt plus 2pt minus 1pt}
+\raggedbottom
+\newcommand{\sect}[1]{\section{\color{ink}#1}}
+\newcommand{\head}[1]{\textcolor{sea}{\textbf{#1}}\enspace}
+\newcommand{\N}{\mathbb N}
+\newcommand{\R}{\mathbb R}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\finish}{\hfill\(\square\)}
+\newcommand{\opening}[1]{\thispagestyle{plain}
+{\Large\bfseries\color{ink}#1\par}
+{\normalsize dIHlHIb\quad\textcolor{grey}{24 December 2026}\par}
+\vspace{1pt}{\color{sea}\hrule height .9pt}\vspace{6pt}}
+\newcommand{\disclose}{\smallskip\par{\small\head{Disclosure.}Proofs, programs and text were produced with heavy use of AI systems. Independent AI reviews re-derived the proofs. No human expert or journal has reviewed this work.\par}}
+\renewcommand{\labelitemi}{\(\bullet\)}
+\begin{document}
+
+\opening{The deterministic rate for online proportionality\\up to one good without predictions}
+
+\head{Abstract.}For each fixed number \(n\ge2\) of agents, the optimal deterministic guarantee after \(m\) indivisible goods is of order \(\log\log m/\log m\). The algorithm needs no horizon and works after every arrival, even against adaptive choices. It controls a sum over subsets by paying for a nested family of prefixes. Its decisions need only sorting, prefix sums and comparisons.
+
+\sect{Prior work and the precise question}
+Choo et al.\ [1] studied multiplicative approximations to proportionality up to one good (PROP1) online. Neoh and Teh [2] ruled out a constant deterministic factor independent of the length. Du and Sun [3, v2, p.\ 2] ask for the tight deterministic PROP1 guarantee in the absence of any additional information. Their algorithm gives \(\Omega(1/\log(nm))\) and their Theorem 3.6 (p.\ 11) bounds the guarantee above by \(4n\log\log m/\log m\) for sufficiently large \(m\). Chen [4, Theorem 3.5] obtains an \(O(1/\log m)\) robustness ceiling subject to fixed positive consistency with accurate total-value predictions. We impose no such condition.
+
+\head{Model and mathematical statement of the question.}At each round a vector of nonnegative values for a new good is revealed. A deterministic algorithm must immediately give that good to one agent irrevocably. Values add. Let \(V_i\) be agent \(i\)'s total value of all goods, \(B_i\) the value received and \(U_i\) the largest value of a good outside that agent's bundle, or zero if there is none. With no predictions, what is the best worst-case factor
+\[
+ \alpha^*(n,m)=\sup_{\mathcal A}\inf_{\text{streams of length }m}
+ \min_{i:V_i>0}\min\{1,n(B_i+U_i)/V_i\} \ ?
+\]
+The empty minimum is one. This is [3, Definition 2.1, p.\ 7] since one can choose the most valuable outside good, and \(B_i=V_i\) when there is none. Even if a length is supplied to the algorithm, the upper bound below applies.
+
+\head{Theorem 1.}For every fixed \(n\ge2\), as \(m\to\infty\),
+\[
+ \alpha^*(n,m)=\Theta_n\!\left(\frac{\log\log m}{\log m}\right).
+\]
+One algorithm given only \(n\) attains the lower order simultaneously on every prefix. Its guarantee is pathwise, so an adaptive adversary may stop at any round.
+
+\head{Contribution.}The new direction is attainability. For completeness we give a short converse in Section 5. The asymptotic assertion holds with constants depending on \(n\).
+
+\newpage
+\sect{How to choose a winner}
+Fix integers \(n\ge2,\ d\ge3,\ L\ge2(n+1)\), and put \(b=2^d\), \(R=b^{3n}\). Each agent has a score \(x_j\ge0\) and a bid \(0\le t_j\le1\). Given winner \(i\), the hypothetical next scores are
+\[
+ y_j=x_j+t_j \ (j\ne i),\qquad y_i=\max\{0,x_i-Rt_i\}.
+\]
+For \(1\le j\le n\) set \(T_j=(n+1-j)L\), \(D_k=\sum_{j=1}^k T_j\) with \(D_0=0\). For a subset \(A\) of the agents write
+\[
+ w_x(A)=b^{\sum_{j\in A}x_j-D_{|A|}},\qquad
+ P(x)=\sum_{A\subseteq[n]}w_x(A).
+\]
+Here \([k]=\{1,\dots,k\}\), with \([0]=\varnothing\). The thresholds decrease by \(L\) with every extra member. The advantage is that a set omitting a higher score while including a lower one has a neighbor of much larger weight.
+
+\head{Lemma 2.}The following rule guarantees
+\[
+ P(y)\le (1+2^{n+3} b^{\,n-L/2}) P(x). \tag{1}
+\]
+Sort agents in nonincreasing score order, breaking ties by original index. In this section indices denote positions in that order. For \(1\le i\le n\) define
+\[
+ p_k=w_x([k]),\qquad W_i=\sum_{k=i}^n p_k,\qquad
+ Z_i=2^{\left\lfloor\max_{k\ge i}d(\sum_{j=1}^k x_j-D_k)\right\rfloor}.
+\]
+Set \(W_{n+1}=0\). The largest weight in the suffix lies between \(Z_i\) and \(2Z_i\), so \(Z_i\le W_i\le2n Z_i\). Only the integer exponents of the \(Z_i\) need be stored.
+\begin{enumerate}
+\item Let \(h\) be the first position with \(Rt_h\ge n+1\), or \(n+1\) if none exists.
+\item Put \(S=\max_{i<h}t_i Z_i\), taking \(S=0\) for an empty set.
+\item Choose \(h\) if \(h\le n\) and \(4n^2dS\le Z_h\). Otherwise choose the first position attaining \(S\) among \(i<h\).
+\end{enumerate}
+If \(h=1\) it wins automatically. If all bids vanish the last alternative is well-defined.
+
+\head{Why prefixes suffice.}We first pay for every increase on prefixes of the current order, temporarily allowing a negative score for the winner. We then bound the cost of imposing the floor at zero and of all other subsets. The potential itself is symmetric, so the proof never assumes that scores keep their order after an update.
+
+\newpage
+\sect{Proof of Lemma 2}
+\head{Prefix weights.}Before flooring the winner at zero, prefix \(k\) gains a multiplicative factor \(b^{s_k-(R+1)t_i{\bf1}_{k\ge i}}\), where \(s_k=\sum_{j\le k}t_j\). For \(k<h\),
+\(d s_k\le dn(n+1)/R\le1\) since \(R=2^{3nd}\). The chord bound \(2^u-1\le u\) on \([0,1]\) shows that ignoring the winner's discount, the gain on these prefixes is at most
+\[
+ \sum_{k<h}p_k(b^{s_k}-1)\le d\sum_{j<h}t_j W_j\le2n^2 d S. \tag{2}
+\]
+If \(h\) wins, each prefix \(k\ge h\) has exponent change at most \(-1\) since \(s_k\le n\). This saves at least \(W_h/2\ge Z_h/2\), enough by the decision test.
+
+If \(i<h\) wins, the full gain before applying any discount is bounded by
+\[
+ 2n^2 d S + b^n W_h\le (2n^2 d+8 n^3 d b^n)S .
+\]
+Indeed, either \(W_h=0\) or the test failed. Applying the discount on every prefix containing \(i\) saves at least
+\[
+ (1-b^{-(R+1)t_i}) W_i\ge \frac{R}{2(n+1)}t_i W_i
+ \ge \frac{R}{2(n+1)} S .
+\]
+Here \(1-b^{-u}\ge\min(u,1)/2\) for \(u\ge0\) by concavity up to one, and \(Rt_i<n+1\). This pays the full gain since \(b^{2n}\ge20 n^3(n+1)d\). The inequality holds at \(n=2,d=3\). Incrementing \(n\) multiplies the left side by at least 64 and the right by at most \(9/2\). Incrementing \(d\) multiplies them by at least 16 and at most \(4/3\), respectively.
+
+\head{Floor at zero.}If \(x_i<Rt_i\) but \(x_i\ge n+1\), then \(i=h\) and the actual change on every prefix containing \(i\) is still at most \(-1\) in the exponent. Otherwise, if clipping occurs with \(x_i<n+1\), every set containing \(i\) satisfies
+\[
+ w_x(A)=w_x(A\setminus\{i\})b^{x_i-T_{|A|}}\le b^{-L/2}P(x).
+\]
+Charge the whole new mass on those prefixes as an extra cost. Every actual weight is at most \(b^n\) times its old value.
+
+\head{Other subsets.}For a nonprefix \(A\) of size \(k\) take \(j<\ell\) with \(j\notin A,\ell\in A\). Then
+\[
+ w_x(A\cup\{j\})w_x(A\setminus\{\ell\})
+ =w_x(A)^2 b^{x_j-x_\ell+T_k-T_{k+1}}\ge w_x(A)^2 b^L .
+\]
+Hence \(w_x(A)\le b^{-L/2}P(x)\). There are at most \(2^n\) terms of either extra kind. Charging their full new mass adds at most \(2^{n+1}b^{n-L/2}P(x)\), proving (1).\finish
+
+\newpage
+\sect{Turning the rule into an online guarantee}
+At round \(s\ge1\) take the smallest integer \(d\ge3\) such that, with \(b=2^d\) and \(R=L=b^{3n}\),
+\[
+ 2^{n+3}b^{\,n-L/2}\le\frac1{8s(s+1)}. \tag{3}
+\]
+This choice exists and is nondecreasing. For the arriving value \(v_i\), first update \(H_i\), the running maximum single value including this item. Using \(V_i,B_i\) from before the assignment define
+\[
+ x_i=\frac{\max\{0,V_i-(R+1)B_i\}}{H_i},\qquad t_i=\frac{v_i}{H_i},
+\]
+both zero if \(H_i=0\). Give the item to the winner in Section 2 and update the totals. The actual scores recomputed at these parameters after the award are bounded above by \(y\). Indeed the raw numerator increases by \(v_i\) for a loser and decreases by \(Rv_i\) for the winner. Replacing a negative old numerator by zero first can only raise the final positive part.
+
+\head{Changing parameters.}Initially \(P(0)\le1+2^n b^{-L}<5/4\). Whenever \(P\le2\), all nonempty subset exponents are nonpositive, because the empty set contributes one. Before the next assignment, increasing \(R\) or \(H_i\) cannot increase the previous score (if the former maximum was zero the old totals vanish). Increasing \(L\) only decreases nonempty exponents. On nonpositive exponents increasing the base is harmless. By coordinatewise monotonicity of \(P\), Lemma 2 and (3), induction bounds every post-round potential by
+\[
+ \frac54\prod_{s\ge1}\left(1+\frac1{8s(s+1)}\right)
+ \le\frac54\exp(1/8)<2 .
+\]
+The singleton exponents now give post-round scores at most \(nR\). The highest-valued good so far is either owned or available outside, so \(H_i\le B_i+U_i\). Thus after every round,
+\[
+ V_i\le(R+1)B_i+nR H_i\le ((n+1)R+1)(B_i+U_i).
+\]
+This proves factor \(n/((n+1)R+1)\) without counting an owned item twice.
+
+\head{Rate.}Write \(a_s=n+6+\log_2(s(s+1))\). Condition (3) says \(d(2^{3nd}/2-n)\ge a_s\). For fixed \(n\), \(d=\Theta_n(\log a_s)\) as \(s\to\infty\), since the left side lies between \(2^{3nd}/4\) and \(2^{(3n+1)d}\). For \(d>3\) failure at \(d-1\) yields
+\[
+ R<2^{3n+1}\left(n+\frac{a_s}{d-1}\right)
+ =O_n\!\left(\frac{\log s}{\log\log s}\right).
+\]
+This proves the attainable direction of Theorem 1.
+
+\newpage
+\sect{A self-contained converse}
+The upper order is already due to Du and Sun [3, Theorem 3.6]. We include a direct argument using geometric blocks as in Neoh and Teh [2, Lemma 3.4] and Chen [4, pp.\ 15--16]. We use no prediction or consistency constraint.
+
+\head{Proposition 3.}For each integer \(q\ge n\), every deterministic algorithm fails to guarantee factor \(n/q\) on some input of any specified length
+\[
+ m\ge N_q=(q+1)(q^{q+1}+1).
+\]
+\head{Proof.}A guarantee of \(n/q\) would require \(V_i\le q(B_i+U_i)\) for every agent. Only agents one and two receive positive values. At the beginning of a block let \(M=1+q V_2\), using the prior total. Offer goods with value vectors
+\[
+ (q^j,M,0,\dots,0),\qquad j=0,1,\ldots,q.
+\]
+End the block at the first good awarded to someone other than agent one.
+
+If agent one receives all \(q+1\) goods, the new outside maximum for agent two is \(M\), since \(M\) exceeds all prior values. With primes for the new totals,
+\[
+ V_2'-q(B_2'+U_2')\ge V_2+(q+1)M-q(V_2+M)
+ = M-(q-1)V_2>0 .
+\]
+We can stop. Otherwise, if the first miss is at \(j\), the increase in \(V_1-qB_1\) is exactly
+\[
+ q^j-(q-1)\sum_{r=0}^{j-1}q^r=1 .
+\]
+This identity also covers a miss at \(j=0\) or a good given to a zero-valued agent. Since \(U_1\le q^q\) throughout, after \(q^{q+1}+1\) completed blocks agent one violates the required inequality. The total length is at most \(N_q\).
+
+Pad the input to length \(m\) with all-zero goods, which leave the violation unchanged. Even if the algorithm knows \(m\), this construction produces one fixed input for it by following its deterministic decisions with that horizon.\finish
+
+Take \(q\) largest with \(N_q\le m\). Since \(\log N_q\sim q\log q\) and \(\log N_{q+1}/\log N_q\to1\), we have \(q\sim\log m/\log\log m\). Thus \(\alpha^*(n,m)\le (1+o(1))n\log\log m/\log m\), completing the proof of Theorem 1.\finish
+
+\newpage
+\sect{Implementation, checks and limits}
+\head{Rational implementation.}On nonnegative integers and rational numbers, the rule can be implemented exactly. For (3), replace \(\log_2(s(s+1))\) by its ceiling, the bit length of \(s(s+1)-1\). Sort once, accumulate the rational prefix exponents and store the suffix maxima of their floors. The scan is linear after sorting, in arithmetic operations. The exponential number of subsets occurs only in the analysis.
+
+To compare two positive rational bids times powers of two, cross multiply the rational parts to obtain \(u2^a\) and \(v2^c\) with positive integers \(u,v\). Compare \(\operatorname{bitlength}(u)+a\) and \(\operatorname{bitlength}(v)+c\). If equal, the remaining relative shift \(|a-c|\) is only the difference in bit lengths in absolute value. Compare zeros separately. This avoids materializing huge common powers. Arithmetic costs still depend on input precision.
+
+\head{Exact checks.}At \(d=3,\ L=16,\ n=2,3,4\), six score profiles per population use all bid combinations from
+\[
+ \left\{0,\frac{1}{3R},\frac{n+1}{R},1\right\}.
+\]
+The programs compare direct subset enumeration with coefficients of \(\prod_i(1+z b^{x_i})\), weighting coefficient \(k\) by \(b^{-D_k}\). To test an update they use the rational chord bound for small loser increments and exact powers for full bids and winner discounts. They agree on all \(6(4^2+4^3+4^4)=2016\) transitions. A separate test covers 120 assignments at the actual schedule and checks each prefix guarantee.
+
+For a precision test take \(n=2,\ H=32\cdot2^{3R},\ R=2^{18}\) and goods \((1,H),(1,1),(1,1)\). With indices starting at one the decisions are \(1,2,2\). At the last step the first sorted score is \(1-R/H\), the second is zero, and the proxy exponents are \(2-6R,2-9R\). The ratio in the winner test is \(48\cdot 2^{3R}/H=3/2\). Even adding a floating zero can spoil the second floor if a rational is converted to floating point.
+
+\head{Limits.}The dependence on \(n\) and the leading constant remain unresolved. For two agents the initial certified factor is just \(2/786433\). These checks do not establish a practical crossover or any guarantee for randomized algorithms.
+
+\disclose
+
+{\small\raggedright
+\head{References}\par
+[1] D. Choo, W. Fu, T. Y. Neoh, T.-Y. Poon and N. Teh, Approximate proportionality in online fair division, ICML (2026). \url{https://proceedings.mlr.press/v306/choo26a.html}.\par
+[2] T. Y. Neoh and N. Teh, Closing gaps in online fair division (2026). \url{https://arxiv.org/abs/2609.05310}.\par
+[3] Y. Du and A. Sun, Online fair division: pushing the frontier of approximate proportionality (2026). \url{https://arxiv.org/pdf/2609.13650v2}.\par
+[4] T. Chen, Online fair division with unreliable predictions (2026). \url{https://arxiv.org/abs/2612.26547}.
+}
+\end{document}
