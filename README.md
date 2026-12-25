@@ -38,3 +38,11 @@ The theorem leaves optimal constants and the joint dependence on population and 
 Proofs, programs and text were produced with heavy use of AI systems. Independent AI reviews re-derived the proofs. No human expert or journal has reviewed this work.
 
 The [license](LICENSE) is MIT for code and CC BY 4.0 for the article and README. See [CITATION.cff](CITATION.cff) for citation details.
+
+## Lean 4.19.0
+
+The new part of the paper, the guarantee of the algorithm in Theorem 1, is **not** proved in Lean. [Converse.lean](lean/Converse.lean) proves Proposition 3, the short proof of the known upper order, for every deterministic state machine, with an integer stream of exactly the requested length. The remaining Lean files prove the discrete schedule, a finite logarithmic bound, the winner rule on ordered integer data, and conditional prefix and potential estimates. The analytic link from real scores to these estimates and the full asymptotic theorem remain unformalized.
+
+Run `sh check.sh` with the pinned toolchain. Only core and Std are needed. See [STATUS.md](STATUS.md) for the statements and limits.
+
+The Lean files were read and rebuilt in a separate AI review. No human expert has reviewed them.
