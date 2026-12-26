@@ -1,31 +1,49 @@
 # Formal scope
 
-Theorem 1 is **not** proved in Lean. Proposition 3, the converse, is proved in full. The guarantee of the algorithm is covered only through the conditional steps marked below.
+The main theorem, Theorem 1, is proved in Lean in a finite form: explicit two-sided bounds with base-two logarithms rounded down, for every fixed n ≥ 2 and every m ≥ (n+1)(n^(n+1)+1). **Not** proved in Lean are the passage to Θ with real logarithms and m → ∞, the existence of the supremum α*(n,m), the refined leading constant of §5, a construction of the real numbers and the correspondence with the Python code.
 
-| Claim | Coverage | Declaration |
+The bounds hold over every Archimedean linearly ordered commutative ring. The reals satisfy these laws, but the only instance supplied is the integers, which also shows that the laws are consistent. No estimate about scores, transitions or input precision is assumed. A separate model accepts arbitrary rational numerators and positive denominators.
+
+| Claim | Status | Lean declarations |
 | --- | --- | --- |
-| §5 Proposition 3 | PROVED for all m ≥ (q+1)(q^(q+1)+1), q ≥ n ≥ 2 | `Converse.converse`, `Converse.block`, `Converse.many`, `Converse.pad` |
-| §2 winner selection | PROVED in part on ordered integer data, including earliest maximum, all-zero bids and weak inequality at the cutoff | `Budget.earlier`, `Budget.partition`, `Budget.select`, `Budget.choose`, `Budget.validChoice`, `Budget.exampleTies` |
-| §§2–3 proxy, growth and payment | PROVED in part, integer masses in common units and local weight estimates supplied | `Budget.suffixProxy`, `Budget.prefixGrowth`, `Budget.highWins`, `Budget.lowWins`, `Budget.selectedPayment` |
-| §3 constant 20 and payment coefficient | PROVED for every n ≥ 2, d ≥ 3 | `Budget.powerBudget`, `Budget.enough` |
-| §§3–4 exceptional terms and iteration | PROVED in part, given neighbor, growth, clipping and transition bounds | `Potential.nonprefixMass`, `Potential.extra`, `Potential.roundBound`, `Potential.allRounds` |
-| §4 PROP1 denominator | PROVED given the cleared singleton score bound and H ≤ B+U | `Potential.factor` |
-| §§4,6 bit length and schedule (3) | PROVED including equality, existence of a least d and monotonicity | `Schedule.bitsExact`, `Schedule.test`, `Schedule.existsFirst`, `Schedule.monotone` |
-| §4 rate | PROVED in part for d > 3, with a finite base-two logarithm bound | `Schedule.previous`, `Schedule.rate` |
-| Theorem 1 as a real asymptotic statement, analytic estimates, executable Python equivalence | NOT covered | — |
+| §§1,4 guarantee on every nonempty prefix for n ≥ 2 | PROVED | `Exact.guarantee`, `Exact.validWinner`, `Exact.runOK` |
+| Theorem 1 matching orders, finite binary logarithms and explicit constants | PROVED | `Exact.theorem1`, `Exact.achieves`, `Exact.rate`, `Exact.optimumRate` |
+| §5 Proposition 3 and restriction to natural-number inputs | PROVED | `Converse.converse`, `Exact.simulate`, `Exact.failure` |
+| §5 upper order as a finite bound for every deterministic rule | PROVED | `Exact.lastBlock`, `Exact.upperScale`, `Exact.upper`, `Exact.capAll` |
+| §§2,6 stable order, cutoff, earliest maximum and suffix proxy | PROVED | `Exact.sorted`, `Exact.Input.eWin`, `Ledger.independent`, `Ledger.suffix`, `Budget.partition`, `Budget.earlier` |
+| §3 rational substitutes for the analytic bounds and prefix payment | PROVED | `Dyadic.chord`, `Dyadic.saving`, `Ledger.paid`, `Budget.enough`, `Budget.selectedPayment` |
+| §§2–3 Lemma 2 | PROVED in part, only a sufficient variant with interpolated weights and L = R | `Families.skipped`, `Online.other`, `Online.prefixStep`, `Online.round` |
+| §4 potential iteration, changing units, order, maxima and base | PROVED | `Online.scheduled`, `Online.symmetric`, `Online.initial`, `Online.changeUnit`, `Online.stepSafe`, `Exact.change`, `Exact.advance` |
+| §4 singleton bound and final denominator | PROVED | `Exact.scoreBound`, `Exact.finalBound`, `Online.result`, `Potential.factor` |
+| §§4,6 least d including equality, monotonicity and rate | PROVED | `Schedule.bitsExact`, `Schedule.test`, `Schedule.existsFirst`, `Schedule.monotone`, `Schedule.rate`, `Exact.denominator` |
+| §6 rational model at all precisions and lengths | PROVED | `Online.guarantee`, `Online.validWinner`, `Online.sorting`, `Online.finiteRate` |
+| Continuous logarithms and limits, existence of real suprema, refined leading constant in §5, Python correspondence and bit complexity | NOT covered | — |
 
-### Reading the statements
+## Reading the statements
 
-`Converse` uses zero-based agents. Each item is a full vector of natural numbers. The transition takes an arbitrary state and the current item and returns one winner and the new state. Initial state may encode m. Any rule on real streams can be restricted to these inputs. `V`, `B`, `U` are total, received and maximum missed value, starting at zero. A failure means V > q(B+U). `Converse.exampleTwo` instantiates n = q = 2, m = 27.
+In the Exact namespace, `Scalar` gives the ordered ring laws. `Exact.Arch.above` says multiples of any positive element exceed any given element. `sm k x` adds k copies of x. No division or analytic functions are assumed. The proof is polymorphic and does not construct a concrete Lean real-number type.
 
-`Budget` starts after sorting. Bid numerators share denominator D. Each line records old prefix mass p, proxy z and masses u and y before and after the winner discount, before clipping. Selection depends only on t and z. The proxy lemma takes the floor of the binary logarithm of a positive integer maximum. The two branch lemmas take the comparison test, local chord and savings bounds and relevant suffix inequalities as hypotheses. Given the split, `Budget.selectedPayment` uses the actual index computed by `select` and the estimates for that choice. `Budget.exampleHigh`, `Budget.exampleLow` and `Budget.examplePayment` satisfy these hypotheses as arithmetic data. Derivation for the actual exponential weights and a proof of sorting and rescaling are outside this model.
+`Item` supplies nonnegative values indexed by naturals. Only indices below n are agents. Finite vectors extend by zero. The winner belongs to that range and the converse uses zero extensions. `Totals` stores V, B, U, H in original units. `next` updates B on a win and the outside maximum U on a loss. `run` folds the horizon-free rule. The theorems quantify over every list, including any realized prefix after adaptive arrivals. `algorithm` packages the rule with a `Fin n` winner. `synchronize` proves its externally recorded totals agree with its own state. The memory of a rule may be any type in the lowest universe. This includes the full list of past items, so no deterministic rule is excluded.
 
-`Potential` charges exceptional masses supplied as old/new pairs. Its arbitrary-round induction assumes a common unit Q and replaces the infinite product with 4(s+1)P(s) + Q ≤ 6(s+1)Q. `Potential.exampleRounds` uses the constant 5 in units of 4. `Schedule` uses a = n+6+ceil(log₂(s(s+1))) for s ≥ 1 and proves R floor(log₂ a) ≤ 2^(3n+1)(n+1)2(3n+1)a above the initial d. `Schedule.exampleStart` checks the initial denominator 786433. The proofs do not restrict the number of rounds or bit lengths.
+In `RealPlay`, D is a common positive denominator. Its update multiplies by all current maxima, using one at zero. `unitAt` omits the current row’s factor. Multiplying the raw positive part and bid by this quantity represents both ratios over the new D. `preScore` handles the change from the previous scale. The current maximum already includes the incoming item. A zero maximum forces the total and bid to vanish. A shift C of the binary logarithms, common to all prefixes, grows using only the current parameters. `Online.digit` chooses the unique least d passing the paper’s test. Both models are mathematical specifications using classical choice.
 
-The negative tests reduce that initial denominator, omit the last unit in the PROP1 denominator, and allow one fewer unit of surplus in the block induction.
+`Exact.Input.exponent` uses the shifted prefix logarithm in units of 1/D. `Exact.Input.power` takes two to the floor of this ratio, and `Exact.Input.proxy` takes the suffix maximum. The shift multiplies every proxy by the same factor, so negative original logarithms still receive the mathematical floor. Sorting is by descending score, then ascending original index. The large bidder wins equality at the decision test. Without a qualifying large winner the first maximizer wins, even when every product vanishes.
 
-### Checking
+`Converse` uses zero-based agents and rows of natural numbers. The transition takes an arbitrary state and the current item and returns one winner and the new state. Initial state may encode m. A failure means V > q(B+U).
 
-Run `sh check.sh` from the package root with Lean 4.19.0. The optional `LEAN_QUEUE` environment variable names a launcher that takes the command and its arguments. Each file is self-contained. The script checks the sources, prints theorem dependencies, allows only `propext`, `Quot.sound` and `Classical.choice`, and requires three altered statements to fail. No use of `native_decide`. No compilation to C is required.
+`Budget.selectedPayment` and the estimates in `Potential` are conditional lemmas. Their hypotheses are supplied for the actual weights by `Ledger`, `Payment`, `Transition` and `Round`. `Budget.exampleHigh`, `Budget.exampleLow`, `Budget.examplePayment` and `Potential.exampleRounds` satisfy those hypotheses as arithmetic data. `Schedule` uses a = n+6+ceil(log₂(s(s+1))) for s ≥ 1 and proves R floor(log₂ a) ≤ 2^(3n+1)(n+1)2(3n+1)a above the initial d. `Schedule.exampleStart` checks the initial denominator 786433.
+
+## Proof map
+
+* For an integer logarithm numerator a = Dk + r, 0 ≤ r < D, `Dyadic.w` uses (D+r) 2^k. Its slopes increase and shifting one unit doubles it exactly. `Ledger.row` uses D times the dyadic proxy. `Ledger.paid` bounds prefix growth, stopping the charge at n+1 units to handle large clipped scores. A smaller clipped winner is charged separately. For every nonprefix, adding a skipped agent or removing a later agent supplies a controlling neighbor.
+* `Online.Safe` bounds four times the potential in units of the empty set by 6 − 1/(s+1). `Online.changeUnit` transports this invariant. `Online.guarantee` applies it directly to rational inputs. `Online.Value` stores the individual numerator and denominator, and the fields of `Online.Account` share row denominator q.
+* `Exact.projection` uses two integer dilations far apart with matching quarter-unit floor residues on finitely many entries and their sums. The differences of ordinary floors preserve the requested additions and positive signs. `Exact.E` asserts a property for all maps accurate on some finite set. These tests can be combined. `Exact.eFloor` preserves integer floors, and `Exact.Input.eWin` transports the entire choice including ties. `Exact.Safe` applies the same rational invariant in those projections. It survives a change of common scale by precomposing the maps with multiplication.
+* For m ≥ 4 put L = floor(log₂ m), l = floor(log₂ L), C(n) = `Exact.rateConstant n`. `Exact.lower` gives l V ≤ C(n) L (B+U). When m ≥ N(n) = (n+1)(n^(n+1)+1) as well, `Exact.upper` gives a stream of that exact length and an agent with L (B+U) < 5 l V. `Exact.Guarantees` uses a positive denominator and caps the factor at one. `Exact.rate` proves attainability and a universal upper bound without assuming a supremum. `Exact.optimumRate` applies those bounds to a least upper bound if supplied. The constants are explicit but large, for example C(2) = 9630732. The passage from these floor logarithms to conventional real asymptotic notation is external.
+
+## Checking
+
+`Exact.examplePrefix` has two positive valuations and the exact initial denominator 786433. `Exact.exampleLength` checks the joint range at n = 2 and m = 27. `Online.exampleStream` uses distinct rational denominators. `Budget.exampleTies` tests cutoff equality and zero products. `Converse.exampleTwo` instantiates the converse.
+
+Run `sh check.sh` from the package root with Lean 4.19.0. The script compiles every file afresh, prints theorem dependencies, allows only `propext`, `Quot.sound` and `Classical.choice`, and requires seven altered statements to fail. They drop one from the PROP1 denominator in the guarantee and in the final accounting, lower the initial denominator, allow one fewer unit of surplus in the converse, tighten a sharp chord, change the first total and reverse the order of tied agents. No use of `native_decide`. No compilation to C is required.
 
 Copyright 2026 dIHlHIb. Lean and shell code under MIT, exposition under CC BY 4.0 as in [LICENSE](LICENSE).

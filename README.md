@@ -41,7 +41,13 @@ The [license](LICENSE) is MIT for code and CC BY 4.0 for the article and README.
 
 ## Lean 4.19.0
 
-The new part of the paper, the guarantee of the algorithm in Theorem 1, is **not** proved in Lean. [Converse.lean](lean/Converse.lean) proves Proposition 3, the short proof of the known upper order, for every deterministic state machine, with an integer stream of exactly the requested length. The remaining Lean files prove the discrete schedule, a finite logarithmic bound, the winner rule on ordered integer data, and conditional prefix and potential estimates. The analytic link from real scores to these estimates and the full asymptotic theorem remain unformalized.
+The main theorem of the paper, Theorem 1, is proved in Lean in a finite form, with explicit constants and base-two logarithms rounded down. This includes the new part, the guarantee of the algorithm. **Not** formalized are the passage to Θ with real logarithms and m → ∞, the existence of the supremum α*(n,m), the real numbers themselves and the Python code.
+
+`Exact.guarantee` in [RealRun.lean](lean/RealRun.lean) proves the factor n/((n+1)R+1) after every positive number of arrivals, for every n ≥ 2, with the least admissible d, exact floors and the tie rules of the paper. The algorithm is one state machine. It sees only the current item and its own memory, so neither the length nor later items can enter a decision. The theorem holds over every Archimedean linearly ordered commutative ring. The reals satisfy these laws, but only the integers are supplied as an instance. `Online.guarantee` in [Guarantee.lean](lean/Guarantee.lean) separately covers rational input with an arbitrary positive denominator per entry.
+
+`Exact.theorem1` in [TheoremOne.lean](lean/TheoremOne.lean) and `Exact.rate` in [Factors.lean](lean/Factors.lean) give the two sides of Theorem 1 as finite inequalities. Put L = floor(log₂ m) and l = floor(log₂ L). The machine above guarantees the factor n l/(C(n) L) for every m ≥ 4, where C(n) is explicit and C(2) = 9630732. For every m ≥ (n+1)(n^(n+1)+1), no deterministic machine guarantees more than 5 n l/L, even if it knows m. `Exact.optimumRate` transfers both bounds to any least upper bound of the attainable factors.
+
+[Converse.lean](lean/Converse.lean) proves Proposition 3, the short proof of the known upper order, for every deterministic state machine, with an integer stream of exactly the requested length. The other files prove the discrete schedule, the winner rule, and the prefix and potential estimates used in the guarantee. The proof of the guarantee replaces powers of two by a linear interpolation between them. Lemma 2 is therefore covered only by a sufficient variant with L = R.
 
 Run `sh check.sh` with the pinned toolchain. Only core and Std are needed. See [STATUS.md](STATUS.md) for the statements and limits.
 
